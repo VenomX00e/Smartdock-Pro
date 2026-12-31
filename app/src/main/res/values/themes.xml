@@ -64,6 +64,10 @@
         <item name="cornerFamily">rounded</item>
         <item name="elevationOverlayEnabled">false</item>
         <item name="colorSurface">@color/ubk_surface</item>
+        <item name="colorSurfaceContainer">@color/ubk_surface</item>
+        <item name="colorSurfaceContainerLow">@color/ubk_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ubk_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/ubk_surface</item>
         <item name="colorControlActivated">@color/ubk_accent_bright</item>
         <item name="android:colorBackground">@color/ubk_surface</item>
         <item name="android:windowBackground">@drawable/bg_ubk_dialog</item>
@@ -77,6 +81,7 @@
     </style>
 
     <style name="UbkAlertDialogStyle" parent="@style/MaterialAlertDialog.Material3">
+        <item name="android:windowBackground">@drawable/bg_ubk_dialog</item>
         <item name="singleChoiceItemLayout">@layout/ubk_select_dialog_singlechoice</item>
         <item name="listItemLayout">@layout/ubk_select_dialog_item</item>
     </style>

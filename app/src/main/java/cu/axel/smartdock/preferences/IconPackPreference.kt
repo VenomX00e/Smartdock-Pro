@@ -80,12 +80,16 @@ class IconPackPreference(private val context: Context, attrs: AttributeSet?) : P
                 iconNameList.add(AppUtils.getPackageLabel(context, pkg))
             }
         }
+        val currentPack = sp.getString("icon_pack", "") ?: ""
+        val selectedPackage = if (currentPack.isEmpty()) context.packageName else currentPack
+        val checkedItem = iconPackageList.indexOf(selectedPackage)
         val newNameList = iconNameList.toTypedArray()
         val dialog = MaterialAlertDialogBuilder(context)
         dialog.setTitle(R.string.icon_pack)
-        dialog.setItems(
-            newNameList
-        ) { _: DialogInterface?, item: Int ->
+        dialog.setSingleChoiceItems(
+            newNameList,
+            checkedItem
+        ) { d: DialogInterface, item: Int ->
             when (val selected = iconPackageList[item]) {
                 context.packageName -> {
                     sp.edit { putString("icon_pack", "") }
@@ -100,7 +104,9 @@ class IconPackPreference(private val context: Context, attrs: AttributeSet?) : P
                     summary = AppUtils.getPackageLabel(context, selected)
                 }
             }
+            d.dismiss()
         }
+        dialog.setNegativeButton(R.string.cancel, null)
         dialog.show()
     }
 }
