@@ -393,8 +393,10 @@ class DockService : AccessibilityService(), OnSharedPreferenceChangeListener, On
         //Show the dock
         if (sharedPreferences.getBoolean("pin_dock", true))
             pinDock()
-        else
+        else {
+            updateActivationMethod()
             Toast.makeText(context, R.string.start_message, Toast.LENGTH_LONG).show()
+        }
 
     }
 
@@ -2132,7 +2134,9 @@ class DockService : AccessibilityService(), OnSharedPreferenceChangeListener, On
         }
         gestureDetector = GestureDetector(context, object : OnSwipeListener() {
             override fun onSwipe(direction: Direction): Boolean {
-                if (direction == Direction.DOWN) {
+                if (direction == Direction.UP) {
+                    if (!isPinned) pinDock() else if (!appMenuVisible) showAppMenu()
+                } else if (direction == Direction.DOWN) {
                     if (appMenuVisible) hideAppMenu() else unpinDock()
                 } else if (direction == Direction.LEFT) {
                     performGlobalAction(GLOBAL_ACTION_BACK)
