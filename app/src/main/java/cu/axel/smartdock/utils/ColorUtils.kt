@@ -150,7 +150,7 @@ object ColorUtils {
         renderFullDrawable(canvas, drawable, size)
         val pixels = IntArray(size * size)
         bitmap.getPixels(pixels, 0, size, 0, 0, size, size)
-        convertPixelsToMonochrome(pixels)
+        convertPixelsToMonochrome(pixels, size)
         bitmap.setPixels(pixels, 0, size, 0, 0, size, size)
         return BitmapDrawable(context.resources, bitmap)
     }
@@ -295,7 +295,8 @@ object ColorUtils {
         return true
     }
 
-    private fun convertPixelsToMonochrome(pixels: IntArray) {
+    private fun convertPixelsToMonochrome(pixels: IntArray, size: Int) {
+        stripBorderBackground(pixels, size)
         var opaqueCount = 0
         val histogram = IntArray(256)
         for (p in pixels) {
@@ -307,6 +308,93 @@ object ColorUtils {
         }
         if (opaqueCount == 0) return
         stretchMonochromePixels(pixels, histogram, opaqueCount)
+    }
+
+    /**
+     * Removes solid/uniform outer background tiles (e.g. square or squircle icon frames)
+     * by flood-filling from opaque border pixels that match the dominant border color.
+     */
+    private fun stripBorderBackground(pixels: IntArray, size: Int) {
+        val samplePixels = ArrayList<Int>(size * 4)
+        for (i in 0 until size) {
+            val top = pixels[i]
+            val bottom = pixels[(size - 1) * size + i]
+            val left = pixels[i * size]
+            val right = pixels[i * size + (size - 1)]
+            if (Color.alpha(top) >= 200) samplePixels.add(top)
+            if (Color.alpha(bottom) >= 200) samplePixels.add(bottom)
+            if (Color.alpha(left) >= 200) samplePixels.add(left)
+            if (Color.alpha(right) >= 200) samplePixels.add(right)
+        }
+        // If most of the border is already transparent, keep it as-is.
+        if (samplePixels.size < size) return
+
+        // Estimate median-like dominant border color via average RGB of the most common bucket.
+        val buckets = HashMap<Int, IntArray>()
+        var bestKey = 0
+        var bestCount = 0
+        for (p in samplePixels) {
+            val key = ((Color.red(p) ushr 4) shl 8) or ((Color.green(p) ushr 4) shl 4) or (Color.blue(p) ushr 4)
+            val entry = buckets.getOrPut(key) { intArrayOf(0, 0, 0, 0) }
+            entry[0]++
+            entry[1] += Color.red(p)
+            entry[2] += Color.green(p)
+            entry[3] += Color.blue(p)
+            if (entry[0] > bestCount) {
+                bestCount = entry[0]
+                bestKey = key
+            }
+        }
+        // Only strip if the border is reasonably uniform.
+        if (bestCount < samplePixels.size * 0.55f) return
+
+        val best = buckets[bestKey]!!
+        val bgR = best[1] / best[0]
+        val bgG = best[2] / best[0]
+        val bgB = best[3] / best[0]
+        val threshold = 42
+
+        val visited = BooleanArray(pixels.size)
+        val queue = IntArray(pixels.size)
+        var head = 0
+        var tail = 0
+
+        fun matchesBg(idx: Int): Boolean {
+            val p = pixels[idx]
+            val a = Color.alpha(p)
+            if (a < 16) return true
+            val dr = kotlin.math.abs(Color.red(p) - bgR)
+            val dg = kotlin.math.abs(Color.green(p) - bgG)
+            val db = kotlin.math.abs(Color.blue(p) - bgB)
+            return dr <= threshold && dg <= threshold && db <= threshold
+        }
+
+        fun enqueue(idx: Int) {
+            if (!visited[idx] && matchesBg(idx)) {
+                visited[idx] = true
+                queue[tail++] = idx
+            }
+        }
+
+        for (x in 0 until size) {
+            enqueue(x)
+            enqueue((size - 1) * size + x)
+        }
+        for (y in 1 until size - 1) {
+            enqueue(y * size)
+            enqueue(y * size + (size - 1))
+        }
+
+        while (head < tail) {
+            val idx = queue[head++]
+            val x = idx % size
+            val y = idx / size
+            pixels[idx] = 0
+            if (x > 0) enqueue(idx - 1)
+            if (x < size - 1) enqueue(idx + 1)
+            if (y > 0) enqueue(idx - size)
+            if (y < size - 1) enqueue(idx + size)
+        }
     }
 
     private fun stretchMonochromePixels(pixels: IntArray, histogram: IntArray, opaqueCount: Int) {
@@ -356,12 +444,18 @@ object ColorUtils {
     ) {
         imageView.clearColorFilter()
         imageView.setImageDrawable(drawable)
-        if (iconBackground != -1) {
+        if (monochrome) {
+            // Frameless/shapeless monochrome style: never draw a background tile behind glyphs.
+            imageView.background = null
+            if (iconBackground != -1) {
+                imageView.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
+            } else {
+                imageView.setPadding(0, 0, 0, 0)
+            }
+        } else if (iconBackground != -1) {
             imageView.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
             imageView.setBackgroundResource(iconBackground)
-            val bgColor = if (monochrome) {
-                MONOCHROME_BG_COLOR
-            } else if (drawable != null) {
+            val bgColor = if (drawable != null) {
                 getDrawableDominantColor(drawable)
             } else {
                 Color.TRANSPARENT
