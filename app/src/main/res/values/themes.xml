@@ -28,6 +28,8 @@
         <item name="colorSurfaceInverse">@color/md_theme_light_inverseSurface</item>
         <item name="colorPrimaryInverse">@color/md_theme_light_inversePrimary</item>
         <item name="alertDialogTheme">@style/DialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/DialogTheme</item>
+        <item name="android:dialogTheme">@style/DialogTheme</item>
         <item name="android:statusBarColor">?attr/colorSurface</item>
         <item name="toolbarStyle">?attr/toolbarSurfaceStyle</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -61,11 +63,31 @@
         <item name="dialogCornerRadius">24dp</item>
         <item name="cornerFamily">rounded</item>
         <item name="elevationOverlayEnabled">false</item>
-        <item name="android:colorBackground">?attr/colorSurface</item>
+        <item name="colorSurface">@color/ubk_surface</item>
+        <item name="colorControlActivated">@color/ubk_accent_bright</item>
+        <item name="android:colorBackground">@color/ubk_surface</item>
+        <item name="android:windowBackground">@drawable/bg_ubk_dialog</item>
+        <item name="android:windowAnimationStyle">@style/UbkDialogWindowAnimation</item>
+        <item name="alertDialogStyle">@style/UbkAlertDialogStyle</item>
         <item name="materialAlertDialogTitleTextStyle">@style/UbkDialogTitle</item>
         <item name="buttonBarPositiveButtonStyle">@style/UbkDialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/UbkDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/UbkDialogButton</item>
         <item name="android:layout" tools:ignore="PrivateResource">@layout/m3_alert_dialog</item>
+    </style>
+
+    <style name="UbkAlertDialogStyle" parent="@style/MaterialAlertDialog.Material3">
+        <item name="singleChoiceItemLayout">@layout/ubk_select_dialog_singlechoice</item>
+        <item name="listItemLayout">@layout/ubk_select_dialog_item</item>
+    </style>
+
+    <style name="UbkDialogWindowAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
+
+    <style name="UbkPopupMenuStyle" parent="@style/Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_ubk_popup</item>
     </style>
 
     <style name="UbkDialogTitle" parent="@style/MaterialAlertDialog.Material3.Title.Text">

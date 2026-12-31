@@ -29,6 +29,10 @@
         <item name="colorSurfaceInverse">@color/md_theme_dark_inverseSurface</item>
         <item name="colorPrimaryInverse">@color/md_theme_dark_inversePrimary</item>
         <item name="alertDialogTheme">@style/DialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/DialogTheme</item>
+        <item name="android:dialogTheme">@style/DialogTheme</item>
+        <item name="popupMenuStyle">@style/UbkPopupMenuStyle</item>
+        <item name="android:popupBackground">@drawable/bg_ubk_popup</item>
         <item name="android:statusBarColor">@color/ubk_bg</item>
         <item name="android:navigationBarColor">@color/ubk_bg</item>
         <item name="actionBarStyle">@style/UbkActionBar</item>

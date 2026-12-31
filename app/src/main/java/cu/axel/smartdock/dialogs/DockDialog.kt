@@ -13,7 +13,7 @@ import cu.axel.smartdock.utils.ColorUtils
 
 class DockDialog(context: Context, val asOverlay: Boolean = false) : MaterialAlertDialogBuilder(
     context,
-    if (asOverlay) R.style.AppTheme_Dock_Dialog else R.style.MaterialAlertDialog_Material3
+    if (asOverlay) R.style.AppTheme_Dock_Dialog else R.style.DialogTheme
 ) {
 
     override fun show(): AlertDialog? {
