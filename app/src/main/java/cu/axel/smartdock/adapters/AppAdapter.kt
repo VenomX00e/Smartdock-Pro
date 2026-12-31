@@ -32,6 +32,7 @@ class AppAdapter(
     private var iconBackground = 0
     private val iconPadding: Int
     private val singleLine: Boolean
+    private val monochromeIconStyle: Boolean = iconPackUtils?.isMonochromeMode == true
     private lateinit var query: String
 
     interface OnAppClickListener {
@@ -80,18 +81,18 @@ class AppAdapter(
             viewHolder.nameTv.text = name
         }
 
-        if (iconPackUtils != null)
-            viewHolder.iconIv.setImageDrawable(iconPackUtils.getAppThemedIcon(app.packageName))
-        else
-            viewHolder.iconIv.setImageDrawable(app.icon)
-        if (iconBackground != -1) {
-            viewHolder.iconIv.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
-            viewHolder.iconIv.setBackgroundResource(iconBackground)
-            ColorUtils.applyColor(
-                viewHolder.iconIv,
-                ColorUtils.getDrawableDominantColor(viewHolder.iconIv.drawable)
-            )
+        val iconDrawable = if (iconPackUtils != null) {
+            iconPackUtils.getAppThemedIcon(app.packageName)
+        } else {
+            app.icon
         }
+        ColorUtils.applyIconStyle(
+            viewHolder.iconIv,
+            iconDrawable,
+            monochromeIconStyle,
+            iconBackground,
+            iconPadding
+        )
         viewHolder.bind(app, listener)
     }
 

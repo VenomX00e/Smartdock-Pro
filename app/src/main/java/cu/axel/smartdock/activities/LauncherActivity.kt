@@ -385,6 +385,7 @@ open class LauncherActivity : AppCompatActivity(), OnAppClickListener,
                 IconPackUtils(this)
             } else
                 null
+            loadDesktopApps()
         }
     }
 }

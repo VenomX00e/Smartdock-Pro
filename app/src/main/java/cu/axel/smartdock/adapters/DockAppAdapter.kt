@@ -24,6 +24,7 @@ class DockAppAdapter(
     private val iconPadding: Int
     private val iconTheming: Boolean
     private val tintIndicators: Boolean
+    private val monochromeIconStyle: Boolean = iconPackUtils?.isMonochromeMode == true
 
     interface OnDockAppClickListener {
         fun onDockAppClicked(app: DockApp, view: View)
@@ -72,18 +73,18 @@ class DockAppAdapter(
             viewHolder.runningIndicator.alpha = 0f
             viewHolder.taskCounter.alpha = 0f
         }
-        if (iconPackUtils != null)
-            viewHolder.iconIv.setImageDrawable(iconPackUtils.getAppThemedIcon(app.packageName))
-        else
-            viewHolder.iconIv.setImageDrawable(app.icon)
-        if (iconBackground != -1) {
-            viewHolder.iconIv.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
-            viewHolder.iconIv.setBackgroundResource(iconBackground)
-            ColorUtils.applyColor(
-                viewHolder.iconIv,
-                ColorUtils.getDrawableDominantColor(viewHolder.iconIv.drawable)
-            )
+        val iconDrawable = if (iconPackUtils != null) {
+            iconPackUtils.getAppThemedIcon(app.packageName)
+        } else {
+            app.icon
         }
+        ColorUtils.applyIconStyle(
+            viewHolder.iconIv,
+            iconDrawable,
+            monochromeIconStyle,
+            iconBackground,
+            iconPadding
+        )
         viewHolder.bind(app, listener)
     }
 

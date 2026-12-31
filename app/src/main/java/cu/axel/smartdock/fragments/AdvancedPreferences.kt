@@ -50,7 +50,10 @@ class AdvancedPreferences : PreferenceFragmentCompat() {
 
         findPreference<Preference>("root_category")!!.isEnabled = rootAvailable
         if (rootAvailable && !hasWriteSettingsPermission) {
-            DeviceUtils.grantPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
+            DeviceUtils.grantPermission(
+                Manifest.permission.WRITE_SECURE_SETTINGS,
+                requireContext().packageName
+            )
             hasWriteSettingsPermission = DeviceUtils.hasWriteSettingsPermission(requireContext())
         }
 

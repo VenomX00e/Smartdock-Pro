@@ -7,10 +7,15 @@ import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.PorterDuff
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.view.View
+import android.widget.ImageView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.DynamicColors
 import cu.axel.smartdock.R
@@ -96,8 +101,276 @@ object ColorUtils {
         return bitmap
     }
 
+    val MONOCHROME_FG_COLOR = "#D9D9D9".toColorInt()
+    val MONOCHROME_BG_COLOR = "#0C0C0E".toColorInt()
+    private const val MONOCHROME_ICON_SIZE = 144
+
     fun applyColor(view: View, color: Int) {
         view.background.setColorFilter(color, PorterDuff.Mode.SRC_ATOP)
+    }
+
+    /**
+     * Generates an accurate single-color monochrome icon matching Android 13+ themed icons
+     * (#D9D9D9 foreground with transparent cutouts).
+     */
+    fun createMonochromeIcon(context: Context, drawable: Drawable): Drawable {
+        val size = MONOCHROME_ICON_SIZE
+        val bitmap = createBitmap(size, size)
+        val canvas = Canvas(bitmap)
+
+        // 1. Best case: native Android 13+ AdaptiveIconDrawable monochrome layer
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && drawable is AdaptiveIconDrawable) {
+            val monoLayer = drawable.monochrome?.constantState?.newDrawable()?.mutate()
+            if (monoLayer != null) {
+                renderAdaptiveLayer(canvas, monoLayer, size)
+                tintBitmapSrcIn(bitmap, MONOCHROME_FG_COLOR)
+                return BitmapDrawable(context.resources, bitmap)
+            }
+        }
+
+        // 2. Fallback for AdaptiveIconDrawable without a monochrome layer
+        if (drawable is AdaptiveIconDrawable) {
+            val fgLayer = drawable.foreground?.constantState?.newDrawable()?.mutate()
+            val bgLayer = drawable.background?.constantState?.newDrawable()?.mutate()
+            if (fgLayer != null) {
+                renderAdaptiveLayer(canvas, fgLayer, size)
+                val bgLuminance = if (bgLayer != null) estimateAverageLuminance(bgLayer) else 0f
+                val pixels = IntArray(size * size)
+                bitmap.getPixels(pixels, 0, size, 0, 0, size, size)
+                if (convertForegroundToMonochrome(pixels, bgLuminance)) {
+                    bitmap.setPixels(pixels, 0, size, 0, 0, size, size)
+                    return BitmapDrawable(context.resources, bitmap)
+                }
+            }
+            // Foreground was fully opaque; fall through and convert composited icon
+            bitmap.eraseColor(Color.TRANSPARENT)
+        }
+
+        // 3. Fallback for legacy or full-bleed icons
+        renderFullDrawable(canvas, drawable, size)
+        val pixels = IntArray(size * size)
+        bitmap.getPixels(pixels, 0, size, 0, 0, size, size)
+        convertPixelsToMonochrome(pixels)
+        bitmap.setPixels(pixels, 0, size, 0, 0, size, size)
+        return BitmapDrawable(context.resources, bitmap)
+    }
+
+    private fun renderAdaptiveLayer(canvas: Canvas, layer: Drawable, size: Int) {
+        // AdaptiveIconDrawable layers are 108dp with a 72dp visible safe zone (1.5x scale).
+        val inset = (size * 0.25f).roundToInt()
+        layer.setBounds(-inset, -inset, size + inset, size + inset)
+        layer.draw(canvas)
+    }
+
+    private fun renderFullDrawable(canvas: Canvas, drawable: Drawable, size: Int) {
+        val copy = drawable.constantState?.newDrawable()?.mutate() ?: drawable
+        val w = copy.intrinsicWidth
+        val h = copy.intrinsicHeight
+        if (w > 0 && h > 0 && w != h) {
+            val scale = size.toFloat() / maxOf(w, h)
+            val dw = (w * scale).roundToInt()
+            val dh = (h * scale).roundToInt()
+            val left = (size - dw) / 2
+            val top = (size - dh) / 2
+            copy.setBounds(left, top, left + dw, top + dh)
+        } else {
+            copy.setBounds(0, 0, size, size)
+        }
+        copy.draw(canvas)
+    }
+
+    private fun tintBitmapSrcIn(bitmap: Bitmap, color: Int) {
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        val r = Color.red(color)
+        val g = Color.green(color)
+        val b = Color.blue(color)
+        for (i in pixels.indices) {
+            val a = Color.alpha(pixels[i])
+            pixels[i] = if (a > 0) Color.argb(a, r, g, b) else 0
+        }
+        bitmap.setPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    }
+
+    private fun estimateAverageLuminance(layer: Drawable): Float {
+        val sampleSize = 16
+        val sample = createBitmap(sampleSize, sampleSize)
+        val c = Canvas(sample)
+        renderAdaptiveLayer(c, layer, sampleSize)
+        val pixels = IntArray(sampleSize * sampleSize)
+        sample.getPixels(pixels, 0, sampleSize, 0, 0, sampleSize, sampleSize)
+        sample.recycle()
+        var sum = 0f
+        var count = 0
+        for (p in pixels) {
+            if (Color.alpha(p) >= 128) {
+                sum += pixelLuminance(p)
+                count++
+            }
+        }
+        return if (count > 0) sum / count else 0f
+    }
+
+    private fun pixelLuminance(pixel: Int): Float {
+        val r = Color.red(pixel)
+        val g = Color.green(pixel)
+        val b = Color.blue(pixel)
+        return (0.299f * r + 0.587f * g + 0.114f * b) / 255f
+    }
+
+    private fun pixelSaturation(pixel: Int): Float {
+        val r = Color.red(pixel)
+        val g = Color.green(pixel)
+        val b = Color.blue(pixel)
+        val maxC = maxOf(r, g, b)
+        if (maxC == 0) return 0f
+        val minC = minOf(r, g, b)
+        return (maxC - minC).toFloat() / maxC
+    }
+
+    private fun convertForegroundToMonochrome(pixels: IntArray, bgLuminance: Float): Boolean {
+        val total = pixels.size
+        var transparentCount = 0
+        var opaqueCount = 0
+        val histogram = IntArray(256)
+
+        for (p in pixels) {
+            val a = Color.alpha(p)
+            if (a < 32) {
+                transparentCount++
+            } else if (a >= 128) {
+                opaqueCount++
+                val bin = (pixelLuminance(p) * 255f).roundToInt().coerceIn(0, 255)
+                histogram[bin]++
+            }
+        }
+
+        val transparentRatio = transparentCount.toFloat() / total
+        if (transparentRatio < 0.12f || opaqueCount == 0) {
+            return false
+        }
+
+        val fgR = Color.red(MONOCHROME_FG_COLOR)
+        val fgG = Color.green(MONOCHROME_FG_COLOR)
+        val fgB = Color.blue(MONOCHROME_FG_COLOR)
+
+        val p05 = percentileFromHistogram(histogram, opaqueCount, 0.05f)
+        val p95 = percentileFromHistogram(histogram, opaqueCount, 0.95f)
+        val isUniformTone = (p95 - p05) < 0.28f
+
+        if (isUniformTone) {
+            // Clean single-tone glyph (white or dark logo on colored background)
+            for (i in pixels.indices) {
+                val a = Color.alpha(pixels[i])
+                pixels[i] = if (a > 0) Color.argb(a, fgR, fgG, fgB) else 0
+            }
+            return true
+        }
+
+        if (bgLuminance > 0.80f) {
+            // Colored logo on a white/light background: knock out white inner shapes
+            // so cutouts (e.g., YouTube play triangle) remain transparent.
+            for (i in pixels.indices) {
+                val p = pixels[i]
+                val a = Color.alpha(p)
+                if (a == 0) {
+                    pixels[i] = 0
+                    continue
+                }
+                val lum = pixelLuminance(p)
+                val sat = pixelSaturation(p)
+                val cutoutFactor = if (sat < 0.20f) {
+                    ((0.92f - lum) / 0.16f).coerceIn(0f, 1f)
+                } else {
+                    1f
+                }
+                val newAlpha = (a * cutoutFactor).roundToInt().coerceIn(0, 255)
+                pixels[i] = if (newAlpha > 0) Color.argb(newAlpha, fgR, fgG, fgB) else 0
+            }
+            return true
+        }
+
+        // Multi-color transparent logo: stretch luminance into crisp monochrome range
+        stretchMonochromePixels(pixels, histogram, opaqueCount)
+        return true
+    }
+
+    private fun convertPixelsToMonochrome(pixels: IntArray) {
+        var opaqueCount = 0
+        val histogram = IntArray(256)
+        for (p in pixels) {
+            if (Color.alpha(p) >= 128) {
+                opaqueCount++
+                val bin = (pixelLuminance(p) * 255f).roundToInt().coerceIn(0, 255)
+                histogram[bin]++
+            }
+        }
+        if (opaqueCount == 0) return
+        stretchMonochromePixels(pixels, histogram, opaqueCount)
+    }
+
+    private fun stretchMonochromePixels(pixels: IntArray, histogram: IntArray, opaqueCount: Int) {
+        val p05 = percentileFromHistogram(histogram, opaqueCount, 0.05f)
+        val p95 = percentileFromHistogram(histogram, opaqueCount, 0.95f)
+        val maxOut = Color.red(MONOCHROME_FG_COLOR).toFloat() // 217 (#D9)
+        val minOut = 20f
+        val range = (p95 - p05).coerceAtLeast(0.15f)
+        val invertDarkLogo = p95 < 0.45f
+
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            val a = Color.alpha(p)
+            if (a == 0) {
+                pixels[i] = 0
+                continue
+            }
+            val lum = pixelLuminance(p)
+            val norm = if (invertDarkLogo) {
+                1f - ((lum - p05) / range).coerceIn(0f, 1f)
+            } else {
+                ((lum - p05) / range).coerceIn(0f, 1f)
+            }
+            val shade = (minOut + norm * (maxOut - minOut)).roundToInt().coerceIn(0, 255)
+            pixels[i] = Color.argb(a, shade, shade, shade)
+        }
+    }
+
+    private fun percentileFromHistogram(histogram: IntArray, total: Int, fraction: Float): Float {
+        val target = (total * fraction).roundToInt().coerceIn(0, total - 1)
+        var cumulative = 0
+        for (i in histogram.indices) {
+            cumulative += histogram[i]
+            if (cumulative > target) {
+                return i / 255f
+            }
+        }
+        return 1f
+    }
+
+    fun applyIconStyle(
+        imageView: ImageView,
+        drawable: Drawable?,
+        monochrome: Boolean,
+        iconBackground: Int = -1,
+        iconPadding: Int = 0
+    ) {
+        imageView.clearColorFilter()
+        imageView.setImageDrawable(drawable)
+        if (iconBackground != -1) {
+            imageView.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
+            imageView.setBackgroundResource(iconBackground)
+            val bgColor = if (monochrome) {
+                MONOCHROME_BG_COLOR
+            } else if (drawable != null) {
+                getDrawableDominantColor(drawable)
+            } else {
+                Color.TRANSPARENT
+            }
+            applyColor(imageView, bgColor)
+        } else {
+            imageView.setPadding(0, 0, 0, 0)
+            imageView.background = null
+        }
     }
 
     fun getMainColors(sharedPreferences: SharedPreferences, context: Context): IntArray {

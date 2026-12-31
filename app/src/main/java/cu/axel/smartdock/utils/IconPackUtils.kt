@@ -27,6 +27,10 @@ private const val ICON_UPON_TAG = "iconupon"
 private const val ICON_SCALE_TAG = "scale"
 
 class IconPackUtils(val context: Context) {
+    companion object {
+        const val MONOCHROME_ICON_PACK = "cu.axel.smartdock.monochrome"
+    }
+
     // Holds package/class -> drawable
     private var iconPackResources: Map<String, String?>? = HashMap()
     private var loadedIconPackName: String? = null
@@ -37,6 +41,9 @@ class IconPackUtils(val context: Context) {
     private val iconBackStrings: MutableList<String> = ArrayList()
     private var iconScale = 0f
     private var loading = false
+    private val monochromeCache: MutableMap<String, Drawable> = HashMap()
+    var isMonochromeMode: Boolean = false
+        private set
 
     init {
         try {
@@ -151,8 +158,15 @@ class IconPackUtils(val context: Context) {
         val currentIconPack = sharedPreferences.getString("icon_pack", "")
         iconBackList.clear()
         iconBackStrings.clear()
+        monochromeCache.clear()
+        isMonochromeMode = false
         if (currentIconPack.isNullOrEmpty())
             return
+
+        if (currentIconPack == MONOCHROME_ICON_PACK) {
+            isMonochromeMode = true
+            return
+        }
 
         loading = true
         iconPackResources = getIconPackResources(context, currentIconPack)
@@ -348,6 +362,9 @@ class IconPackUtils(val context: Context) {
     }
 
     fun getAppThemedIcon(packageName: String): Drawable? {
+        if (isMonochromeMode) {
+            return getMonochromeIcon(packageName)
+        }
         val activityInfo = ActivityInfo()
         activityInfo.packageName = packageName
         if (isIconPackLoaded) {
@@ -359,5 +376,13 @@ class IconPackUtils(val context: Context) {
             }
         }
         return AppUtils.getAppIcon(context, packageName)
+    }
+
+    fun getMonochromeIcon(packageName: String, source: Drawable? = null): Drawable {
+        monochromeCache[packageName]?.let { return it }
+        val baseIcon = source ?: AppUtils.getAppIcon(context, packageName)
+        val themed = ColorUtils.createMonochromeIcon(context, baseIcon)
+        monochromeCache[packageName] = themed
+        return themed
     }
 }

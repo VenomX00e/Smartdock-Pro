@@ -1,18 +1,20 @@
-name: Build project
+name: Build SmartDock Pro APK
 
 on:
   push:
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-    - name: set up JDK 17
-      uses: actions/setup-java@v3
+    - uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'zulu'
@@ -20,10 +22,30 @@ jobs:
 
     - name: Grant execute permissions for gradlew
       run: chmod +x gradlew
-    - name: Build project with Gradle
-      run: ./gradlew build
-    - name: Upload logs
+
+    - name: Decode signing keystore
+      env:
+        SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+      run: |
+        if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+          echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/smartdock-pro.jks"
+          echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/smartdock-pro.jks" >> "$GITHUB_ENV"
+        fi
+
+    - name: Build signed release APK
+      env:
+        SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+        SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+      run: ./gradlew assembleRelease
+
+    - name: Clean up keystore
+      if: always()
+      run: rm -f "$RUNNER_TEMP/smartdock-pro.jks"
+
+    - name: Upload SmartDock Pro APK
       uses: actions/upload-artifact@v4
       with:
-        name: lint-logs
-        path: app/build/reports/lint-results-debug.html
+        name: SmartDock-Pro-apk
+        path: app/build/outputs/apk/release/*.apk
+        if-no-files-found: error

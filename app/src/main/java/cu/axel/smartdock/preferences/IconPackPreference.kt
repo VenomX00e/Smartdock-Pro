@@ -12,6 +12,7 @@ import androidx.preference.PreferenceManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import cu.axel.smartdock.R
 import cu.axel.smartdock.utils.AppUtils
+import cu.axel.smartdock.utils.IconPackUtils
 import androidx.core.content.edit
 
 private val LAUNCHER_INTENTS = arrayOf(
@@ -38,10 +39,10 @@ class IconPackPreference(private val context: Context, attrs: AttributeSet?) : P
     init {
         setTitle(R.string.icon_pack)
         val iconPack = sp.getString("icon_pack", "")!!
-        if (iconPack.isEmpty()) {
-            setSummary(R.string.system)
-        } else {
-            summary = AppUtils.getPackageLabel(context, iconPack)
+        when (iconPack) {
+            "" -> setSummary(R.string.system)
+            IconPackUtils.MONOCHROME_ICON_PACK -> setSummary(R.string.icon_style_monochrome)
+            else -> summary = AppUtils.getPackageLabel(context, iconPack)
         }
     }
 
@@ -49,12 +50,17 @@ class IconPackPreference(private val context: Context, attrs: AttributeSet?) : P
         val pm: PackageManager = context.packageManager
 
         /*
-		We manually add Smart Dock context as a default item so Smart Dock has a default item to rely on
+		We manually add Smart Dock context and built-in Monochrome theme as default items
 		 */
         val iconPackageList = ArrayList<String>()
         val iconNameList = ArrayList<String>()
+        val seenPackages = HashSet<String>()
         iconPackageList.add(context.packageName)
         iconNameList.add(context.getString(R.string.system))
+        seenPackages.add(context.packageName)
+        iconPackageList.add(IconPackUtils.MONOCHROME_ICON_PACK)
+        iconNameList.add(context.getString(R.string.icon_style_monochrome))
+        seenPackages.add(IconPackUtils.MONOCHROME_ICON_PACK)
         val launcherActivities: MutableList<ResolveInfo> = ArrayList()
         /*
 		Gather all the apps installed on the device
@@ -68,28 +74,31 @@ class IconPackPreference(private val context: Context, attrs: AttributeSet?) : P
             )
         }
         for (resolveInfo in launcherActivities) {
-            iconPackageList.add(resolveInfo.activityInfo.packageName)
-            iconNameList.add(
-                AppUtils.getPackageLabel(
-                    context,
-                    resolveInfo.activityInfo.packageName
-                )
-            )
+            val pkg = resolveInfo.activityInfo.packageName
+            if (seenPackages.add(pkg)) {
+                iconPackageList.add(pkg)
+                iconNameList.add(AppUtils.getPackageLabel(context, pkg))
+            }
         }
-        val cleanedNameList: Set<String> = LinkedHashSet(iconNameList)
-        val newNameList = cleanedNameList.toTypedArray<String>()
+        val newNameList = iconNameList.toTypedArray()
         val dialog = MaterialAlertDialogBuilder(context)
         dialog.setTitle(R.string.icon_pack)
         dialog.setItems(
             newNameList
         ) { _: DialogInterface?, item: Int ->
-            if (iconPackageList[item] == context.packageName) {
-                sp.edit { putString("icon_pack", "") }
-                setSummary(R.string.system)
-            } else {
-                val iconPack = iconPackageList[item]
-                sp.edit { putString("icon_pack", iconPack) }
-                summary = AppUtils.getPackageLabel(context, iconPack)
+            when (val selected = iconPackageList[item]) {
+                context.packageName -> {
+                    sp.edit { putString("icon_pack", "") }
+                    setSummary(R.string.system)
+                }
+                IconPackUtils.MONOCHROME_ICON_PACK -> {
+                    sp.edit { putString("icon_pack", IconPackUtils.MONOCHROME_ICON_PACK) }
+                    setSummary(R.string.icon_style_monochrome)
+                }
+                else -> {
+                    sp.edit { putString("icon_pack", selected) }
+                    summary = AppUtils.getPackageLabel(context, selected)
+                }
             }
         }
         dialog.show()

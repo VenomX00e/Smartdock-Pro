@@ -472,7 +472,7 @@ class DockService : AccessibilityService(), OnSharedPreferenceChangeListener, On
                 false
             }
             val tasksLv = view.findViewById<ListView>(R.id.tasks_lv)
-            tasksLv.adapter = AppTaskAdapter(context, tasks)
+            tasksLv.adapter = AppTaskAdapter(context, tasks, iconPackUtils)
             tasksLv.setOnItemClickListener { adapterView, _, position, _ ->
                 activityManager.moveTaskToFront(
                     (adapterView.getItemAtPosition(position) as AppTask).id, 0
