@@ -84,6 +84,29 @@ class MainActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceS
                 .replace(R.id.settings_container, PreferencesFragment())
                 .commit()
         }
+        supportFragmentManager.registerFragmentLifecycleCallbacks(
+            object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                override fun onFragmentViewCreated(
+                    fm: androidx.fragment.app.FragmentManager,
+                    f: androidx.fragment.app.Fragment,
+                    v: View,
+                    savedInstanceState: Bundle?
+                ) {
+                    if (f is PreferenceFragmentCompat) {
+                        f.setDivider(null)
+                        f.setDividerHeight(0)
+                        f.listView?.apply {
+                            clipToPadding = false
+                            val topPx = (6 * resources.displayMetrics.density).toInt()
+                            val bottomPx = (24 * resources.displayMetrics.density).toInt()
+                            setPadding(0, topPx, 0, bottomPx)
+                            overScrollMode = View.OVER_SCROLL_NEVER
+                        }
+                    }
+                }
+            },
+            false
+        )
         supportFragmentManager.addOnBackStackChangedListener {
             val isRoot = supportFragmentManager.backStackEntryCount == 0
             statusCard.visibility = if (isRoot) View.VISIBLE else View.GONE

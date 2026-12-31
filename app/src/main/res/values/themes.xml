@@ -79,10 +79,31 @@
     </style>
 
     <style name="ThemeOverlay.App.Preference" parent="PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/UbkPreference</item>
+        <item name="dialogPreferenceStyle">@style/UbkDialogPreference</item>
+        <item name="editTextPreferenceStyle">@style/UbkEditTextPreference</item>
+        <item name="preferenceCategoryStyle">@style/UbkPreferenceCategory</item>
         <item name="switchPreferenceCompatStyle">@style/PreferenceMaterialSwitch</item>
     </style>
 
+    <style name="UbkPreference" parent="@style/Preference.Material">
+        <item name="android:layout">@layout/ubk_preference_item</item>
+    </style>
+
+    <style name="UbkDialogPreference" parent="@style/Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/ubk_preference_item</item>
+    </style>
+
+    <style name="UbkEditTextPreference" parent="@style/Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/ubk_preference_item</item>
+    </style>
+
+    <style name="UbkPreferenceCategory" parent="@style/Preference.Category.Material">
+        <item name="android:layout">@layout/ubk_preference_category</item>
+    </style>
+
     <style name="PreferenceMaterialSwitch" parent="@style/Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/ubk_preference_item</item>
         <item name="widgetLayout">@layout/preference_switch</item>
     </style>
 
