@@ -1,123 +1,166 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical" >
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical" >
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_ubk_card"
+        android:gravity="center_vertical"
+        android:minHeight="60dp"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
 
-        <Button
-            style="?attr/materialIconButtonFilledTonalStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:clickable="false"
-            app:icon="@drawable/ic_overlay" />
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_ubk_icon_badge"
+            android:backgroundTint="@color/ubk_icon_blue_bg"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            android:src="@drawable/ic_overlay"
+            app:tint="@color/ubk_icon_blue_fg" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1.0"
             android:text="@string/display_over_other_apps"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textSize="14.5sp" />
 
         <Button
-			app:iconTint="?attr/colorError"
             android:id="@+id/btn_grant_overlay"
             style="?attr/materialIconButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:icon="@drawable/ic_alert" />
+            app:icon="@drawable/ic_alert"
+            app:iconTint="?attr/colorError" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical" >
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_ubk_card"
+        android:gravity="center_vertical"
+        android:minHeight="60dp"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
 
-        <Button
-            style="?attr/materialIconButtonFilledTonalStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:clickable="false"
-            app:icon="@drawable/ic_accessibility" />
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_ubk_icon_badge"
+            android:backgroundTint="@color/ubk_icon_teal_bg"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            android:src="@drawable/ic_accessibility"
+            app:tint="@color/ubk_icon_teal_fg" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1.0"
             android:text="@string/accessibility_service"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textSize="14.5sp" />
 
         <Button
-			app:iconTint="?attr/colorError"
             android:id="@+id/btn_manage_service"
             style="?attr/materialIconButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:icon="@drawable/ic_alert" />
+            app:icon="@drawable/ic_alert"
+            app:iconTint="?attr/colorError" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical" >
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_ubk_card"
+        android:gravity="center_vertical"
+        android:minHeight="60dp"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
 
-        <Button
-            style="?attr/materialIconButtonFilledTonalStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:clickable="false"
-            app:icon="@drawable/ic_usage_stats" />
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_ubk_icon_badge"
+            android:backgroundTint="@color/ubk_icon_purple_bg"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            android:src="@drawable/ic_usage_stats"
+            app:tint="@color/ubk_icon_purple_fg" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1.0"
             android:text="@string/recent_apps"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textSize="14.5sp" />
 
         <Button
-			app:iconTint="?attr/colorError"
             android:id="@+id/btn_manage_recent_apps"
             style="?attr/materialIconButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:icon="@drawable/ic_alert" />
+            app:icon="@drawable/ic_alert"
+            app:iconTint="?attr/colorError" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical" >
+        android:background="@drawable/bg_ubk_card"
+        android:gravity="center_vertical"
+        android:minHeight="60dp"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
 
-        <Button
-            style="?attr/materialIconButtonFilledTonalStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:clickable="false"
-            app:icon="@drawable/ic_notifications" />
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_ubk_icon_badge"
+            android:backgroundTint="@color/ubk_icon_amber_bg"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            android:src="@drawable/ic_notifications"
+            app:tint="@color/ubk_icon_amber_fg" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1.0"
             android:text="@string/notification_access"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textSize="14.5sp" />
 
         <Button
-			app:iconTint="?attr/colorError"
             android:id="@+id/btn_grant_notifications"
             style="?attr/materialIconButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:icon="@drawable/ic_alert" />
+            app:icon="@drawable/ic_alert"
+            app:iconTint="?attr/colorError" />
     </LinearLayout>
 
 </LinearLayout>

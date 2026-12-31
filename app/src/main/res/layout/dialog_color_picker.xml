@@ -3,43 +3,58 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_horizontal"
-    android:orientation="vertical" >
+    android:orientation="vertical"
+    android:paddingTop="8dp">
 
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/colors_btn_toggle"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="20dp"
         app:checkedButton="@+id/custom_button"
         app:selectionRequired="true"
-        app:singleSelection="true" >
+        app:singleSelection="true">
 
         <Button
             android:id="@+id/custom_button"
             style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/custom" />
+            android:layout_weight="1"
+            android:text="@string/custom"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            app:strokeColor="@color/ubk_card_stroke" />
 
         <Button
             android:id="@+id/presets_button"
             style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/presets" />
+            android:layout_weight="1"
+            android:text="@string/presets"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            app:strokeColor="@color/ubk_card_stroke" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <ViewSwitcher
         android:id="@+id/colors_view_switcher"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginLeft="18dp"
-        android:layout_marginRight="18dp"
-        android:layout_marginTop="12dp" >
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp"
+        android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out">
 
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent" >
+            android:layout_height="match_parent"
+            android:overScrollMode="never">
 
             <include layout="@layout/color_picker" />
         </ScrollView>
@@ -48,14 +63,18 @@
             android:id="@+id/presets_color_container"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical" >
+            android:background="@drawable/bg_ubk_card"
+            android:orientation="vertical"
+            android:padding="12dp">
 
             <GridView
                 android:id="@+id/presets_gv"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:horizontalSpacing="8dp"
                 android:numColumns="5"
-                android:stretchMode="columnWidth" />
+                android:stretchMode="columnWidth"
+                android:verticalSpacing="8dp" />
         </LinearLayout>
     </ViewSwitcher>
 

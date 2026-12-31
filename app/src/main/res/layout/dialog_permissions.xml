@@ -3,40 +3,57 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="center_horizontal"
-    android:orientation="vertical" >
+    android:orientation="vertical"
+    android:paddingTop="8dp">
 
     <com.google.android.material.button.MaterialButtonToggleGroup
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="20dp"
         app:checkedButton="@+id/show_required_button"
         app:selectionRequired="true"
-        app:singleSelection="true" >
+        app:singleSelection="true">
 
         <Button
             android:id="@+id/show_required_button"
             style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/required" />
+            android:layout_weight="1"
+            android:text="@string/required"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            app:strokeColor="@color/ubk_card_stroke" />
 
         <Button
             android:id="@+id/show_optional_button"
             style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/optional" />
+            android:layout_weight="1"
+            android:text="@string/optional"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            app:strokeColor="@color/ubk_card_stroke" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent" >
+        android:layout_height="match_parent"
+        android:overScrollMode="never">
 
         <ViewSwitcher
             android:id="@+id/permissions_view_switcher"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:padding="18dp" >
+            android:layout_height="wrap_content"
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
 
             <include layout="@layout/permissions_required" />
 

@@ -1,28 +1,45 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingLeft="18dp"
-    android:paddingRight="18dp"
-    android:paddingBottom="12dp"
-    android:paddingTop="12dp">
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp">
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/pin_startup_switch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/pin_startup" />
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_ubk_card"
+        android:minHeight="54dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="14dp"
+        android:text="@string/pin_startup"
+        android:textSize="14.5sp" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/pin_window_switch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/pin_windowed" />
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_ubk_card"
+        android:minHeight="54dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="14dp"
+        android:text="@string/pin_windowed"
+        android:textSize="14.5sp" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/unpin_fullscreen_switch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/unpin_fullscreen" />
+        android:background="@drawable/bg_ubk_card"
+        android:minHeight="54dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="14dp"
+        android:text="@string/unpin_fullscreen"
+        android:textSize="14.5sp" />
 
 </LinearLayout>
