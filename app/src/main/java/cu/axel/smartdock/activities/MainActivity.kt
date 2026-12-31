@@ -9,13 +9,22 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import android.widget.ViewSwitcher
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import androidx.core.widget.ImageViewCompat
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -31,7 +40,7 @@ import rikka.shizuku.Shizuku
 import kotlin.reflect.KFunction0
 
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var permissionsDialog: AlertDialog
     private lateinit var overlayBtn: MaterialButton
@@ -42,6 +51,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var recentAppsBtn: MaterialButton
     private lateinit var secureBtn: MaterialButton
     private lateinit var shizukuBtn: MaterialButton
+    private lateinit var statusCard: LinearLayout
+    private lateinit var statusIcon: ImageView
+    private lateinit var statusTitle: TextView
+    private lateinit var statusSummary: TextView
+    private lateinit var statusChevron: ImageView
     private var canDrawOverOtherApps = false
     private var hasStoragePermission = false
     private var settingsOverlaysAllowed = false
@@ -50,15 +64,33 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
+        statusCard = findViewById(R.id.dock_status_card)
+        statusIcon = findViewById(R.id.dock_status_icon)
+        statusTitle = findViewById(R.id.dock_status_title)
+        statusSummary = findViewById(R.id.dock_status_summary)
+        statusChevron = findViewById(R.id.dock_status_chevron)
+        statusCard.setOnClickListener {
+            it.startAnimation(AnimationUtils.loadAnimation(this, R.anim.bounce))
+            showPermissionsDialog()
+        }
         var launchCount = sharedPreferences.getInt("launch_count", 0)
         if (launchCount != -1 && launchCount < 5)
             sharedPreferences.edit { putInt("launch_count", ++launchCount) }
         if (launchCount == 5) {
             DonateDialog(this)
         }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.settings_container, PreferencesFragment())
-            .commit()
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.settings_container, PreferencesFragment())
+                .commit()
+        }
+        supportFragmentManager.addOnBackStackChangedListener {
+            val isRoot = supportFragmentManager.backStackEntryCount == 0
+            statusCard.visibility = if (isRoot) View.VISIBLE else View.GONE
+            supportActionBar?.setDisplayHomeAsUpEnabled(!isRoot)
+            if (isRoot) supportActionBar?.title = getString(R.string.app_name)
+        }
+        updateStatusCard()
         if (!DeviceUtils.hasStoragePermission(this)) {
             DeviceUtils.requestStoragePermissions(this)
         }
@@ -84,8 +116,73 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+    override fun onPreferenceStartFragment(
+        caller: PreferenceFragmentCompat,
+        pref: Preference
+    ): Boolean {
+        val fragmentName = pref.fragment ?: return false
+        val fragment = supportFragmentManager.fragmentFactory.instantiate(classLoader, fragmentName)
+        fragment.arguments = pref.extras
+        supportFragmentManager.beginTransaction()
+            .setCustomAnimations(
+                R.anim.enter_from_right,
+                R.anim.exit_to_left,
+                R.anim.enter_from_left,
+                R.anim.exit_to_right
+            )
+            .replace(R.id.settings_container, fragment)
+            .addToBackStack(null)
+            .commit()
+        supportActionBar?.title = pref.title
+        return true
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        if (supportFragmentManager.backStackEntryCount > 0) {
+            supportFragmentManager.popBackStack()
+            return true
+        }
+        return super.onSupportNavigateUp()
+    }
+
+    private fun updateStatusCard() {
+        val active = DeviceUtils.canDrawOverOtherApps(this) &&
+            DeviceUtils.isAccessibilityServiceEnabled(this)
+        val bgColor = ContextCompat.getColor(
+            this,
+            if (active) R.color.ubk_status_running_bg else R.color.ubk_status_stopped_bg
+        )
+        val accentColor = ContextCompat.getColor(
+            this,
+            if (active) R.color.ubk_status_running_accent else R.color.ubk_status_stopped_accent
+        )
+        val titleColor = ContextCompat.getColor(
+            this,
+            if (active) R.color.ubk_status_running_title else R.color.ubk_status_stopped_title
+        )
+        val summaryColor = ContextCompat.getColor(
+            this,
+            if (active) R.color.ubk_status_running_summary else R.color.ubk_status_stopped_summary
+        )
+        val cardBg = statusCard.background?.mutate()
+        if (cardBg is android.graphics.drawable.RippleDrawable) {
+            val contentLayer = cardBg.getDrawable(1)
+            if (contentLayer is android.graphics.drawable.GradientDrawable) {
+                contentLayer.setColor(bgColor)
+                contentLayer.setStroke(resources.displayMetrics.density.toInt().coerceAtLeast(1), accentColor)
+            }
+        }
+        ImageViewCompat.setImageTintList(statusIcon, ColorStateList.valueOf(accentColor))
+        ImageViewCompat.setImageTintList(statusChevron, ColorStateList.valueOf(accentColor))
+        statusTitle.setTextColor(titleColor)
+        statusSummary.setTextColor(summaryColor)
+        statusTitle.setText(if (active) R.string.status_running_title else R.string.status_stopped_title)
+        statusSummary.setText(if (active) R.string.status_running_summary else R.string.status_stopped_summary)
+    }
+
     override fun onResume() {
         super.onResume()
+        updateStatusCard()
         if (::permissionsDialog.isInitialized && permissionsDialog.isShowing) {
             updatePermissionsStatus()
         }

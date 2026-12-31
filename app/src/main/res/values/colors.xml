@@ -66,4 +66,39 @@
     <color name="blue"> #1E88E5 </color>
     <color name="action">#DCE2FC</color>
 
+    <!-- UbikiTouch-inspired dark UI palette (softened charcoal, not pure AMOLED black) -->
+    <color name="ubk_bg">#111318</color>
+    <color name="ubk_surface">#1A1E26</color>
+    <color name="ubk_surface_elevated">#222730</color>
+    <color name="ubk_accent">#7F8CAA</color>
+    <color name="ubk_accent_bright">#AFC6FE</color>
+    <color name="ubk_card_stroke">#2E3542</color>
+    <color name="ubk_chevron">#7D8796</color>
+    <color name="ubk_link">#93B4FA</color>
+    <color name="ubk_ripple">#26AFC6FE</color>
+
+    <!-- Status banner colors (matching UbikiTouch) -->
+    <color name="ubk_status_running_bg">#173532</color>
+    <color name="ubk_status_running_accent">#2DD4BF</color>
+    <color name="ubk_status_running_title">#E6FFFA</color>
+    <color name="ubk_status_running_summary">#A7D8D1</color>
+    <color name="ubk_status_stopped_bg">#3B1A1A</color>
+    <color name="ubk_status_stopped_accent">#F87171</color>
+    <color name="ubk_status_stopped_title">#FFE4E4</color>
+    <color name="ubk_status_stopped_summary">#F2B8B8</color>
+
+    <!-- Rounded icon badge pairs (matching UbikiTouch tp_icon_*) -->
+    <color name="ubk_icon_blue_bg">#1E2A44</color>
+    <color name="ubk_icon_blue_fg">#93B4FA</color>
+    <color name="ubk_icon_teal_bg">#173532</color>
+    <color name="ubk_icon_teal_fg">#5EEAD4</color>
+    <color name="ubk_icon_purple_bg">#2B2240</color>
+    <color name="ubk_icon_purple_fg">#C4B5FD</color>
+    <color name="ubk_icon_amber_bg">#3A2F12</color>
+    <color name="ubk_icon_amber_fg">#FCD34D</color>
+    <color name="ubk_icon_orange_bg">#3A2716</color>
+    <color name="ubk_icon_orange_fg">#FDBA74</color>
+    <color name="ubk_icon_gray_bg">#2B333D</color>
+    <color name="ubk_icon_gray_fg">#CBD5E1</color>
+
 </resources>

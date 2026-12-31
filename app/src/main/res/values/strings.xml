@@ -6,6 +6,10 @@
     <string name="move">Move…</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="status_running_title">Smart Dock Pro is active</string>
+    <string name="status_running_summary">All required permissions granted · Tap to manage</string>
+    <string name="status_stopped_title">Setup required</string>
+    <string name="status_stopped_summary">Tap to grant overlay or accessibility permissions</string>
 
     <!-- Layouts dialog -->
     <string name="choose_dock_layout">Choose a Dock layout</string>
